@@ -13,6 +13,8 @@ import threading
 import time
 import uuid
 
+__version__ = "1.0.0"
+
 import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("NM", "1.0")
@@ -21,7 +23,7 @@ gi.require_version("GstVideo", "1.0")
 gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Wnck", "3.0")
 import numpy as np  # noqa: E402
-from gi.repository import GdkPixbuf, GLib, Gst, GstVideo, Gtk, NM, Wnck  # noqa: E402
+from gi.repository import GdkPixbuf, Gio, GLib, Gst, GstVideo, Gtk, NM, Wnck  # noqa: E402
 
 from xcapture import ScreenGrabber  # noqa: E402
 
@@ -175,6 +177,52 @@ class AudioRouter:
             self.on_tv = False
         pactl("unload-module", self.module)
         self.module = None
+
+
+WPAS = "fi.w1.wpa_supplicant1"
+
+
+def device_name(cfg):
+    """Jméno, pod kterým nás uvidí TV: z nastavení, jinak „pěkné“ jméno počítače."""
+    name = cfg.get("device_name")
+    if not name:
+        try:
+            with open("/etc/machine-info") as f:
+                m = re.search(r'^PRETTY_HOSTNAME="?(.*?)"?$', f.read(), re.M)
+                name = m.group(1) if m else ""
+        except OSError:
+            pass
+    name = name or socket.gethostname() or "DesktopMiraCast"
+    return name.encode()[:32].decode(errors="ignore")  # WPS: max 32 bajtů
+
+
+def set_p2p_device_name(ifnames, name):
+    """Nastaví jméno Wi-Fi Direct zařízení ve wpa_supplicantu (NetworkManager to nedělá,
+    takže TV jinak zobrazí prázdné jméno). Vrací None, nebo text chyby."""
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+    except GLib.Error as e:
+        return e.message
+    err = "wpa_supplicant nezná P2P rozhraní"
+    for ifname in ifnames:
+        try:
+            path = bus.call_sync(WPAS, "/fi/w1/wpa_supplicant1", WPAS, "GetInterface",
+                                 GLib.Variant("(s)", (ifname,)), GLib.VariantType("(o)"),
+                                 Gio.DBusCallFlags.NONE, 3000, None).unpack()[0]
+            cfg = GLib.Variant("a{sv}", {"DeviceName": GLib.Variant("s", name)})
+            bus.call_sync(WPAS, path, "org.freedesktop.DBus.Properties", "Set",
+                          GLib.Variant("(ssv)", (WPAS + ".Interface.P2PDevice",
+                                                 "P2PDeviceConfig", cfg)),
+                          None, Gio.DBusCallFlags.NONE, 3000, None)
+            log(f"Jméno Wi-Fi Direct zařízení ({ifname}): {name}")
+            err = None
+        except GLib.Error as e:
+            remote = Gio.DBusError.get_remote_error(e) or ""
+            if "AccessDenied" in remote:
+                return "přístup k wpa_supplicantu odepřen"
+            if "InterfaceUnknown" not in remote:
+                log(f"Nastavení jména na {ifname} selhalo:", e.message)
+    return err
 
 
 def have(element):
@@ -536,6 +584,8 @@ class App(Gtk.Window):
         icon = os.path.join(os.path.dirname(os.path.abspath(__file__)), "desktopmiracast.svg")
         if os.path.exists(icon):
             self.set_icon_from_file(icon)
+        else:
+            self.set_icon_name("desktopmiracast")
         self.nm = NM.Client.new(None)
         self.p2p = next((d for d in self.nm.get_devices()
                          if isinstance(d, NM.DeviceWifiP2P)), None)
@@ -654,6 +704,14 @@ class App(Gtk.Window):
             self.btn.set_sensitive(False)
             self.scan_btn.set_sensitive(False)
             return
+        self.name_hint = ""
+        # NM pojmenuje P2P zařízení „p2p-dev-<wifi>“, ve wpa_supplicantu je to ale <wifi>
+        parent = self.p2p.get_iface().removeprefix("p2p-dev-")
+        err = set_p2p_device_name([parent, self.p2p.get_iface()], device_name(self.cfg))
+        if err:
+            log("Jméno pro TV nenastaveno:", err)
+            self.name_hint = (" TV neuvidí jméno počítače – přidejte se do skupiny netdev "
+                              "(viz README).")
         self.p2p.connect("notify::peers", lambda *_: self.refresh_peers())
         self.start_scan()
         GLib.timeout_add_seconds(25, self.rescan_tick)
@@ -669,7 +727,8 @@ class App(Gtk.Window):
         if self.active:
             return
         self.spinner.start()
-        self.set_status("Hledám bezdrátové obrazovky… (na TV zapněte „Zrcadlení obrazovky“)")
+        self.set_status("Hledám bezdrátové obrazovky… (na TV zapněte „Zrcadlení obrazovky“)"
+                        + self.name_hint)
 
         def done(dev, res):
             try:
@@ -914,6 +973,10 @@ class App(Gtk.Window):
 
 
 if __name__ == "__main__":
+    import sys
+    if "--version" in sys.argv[1:]:
+        print("DesktopMiraCast", __version__)
+        sys.exit(0)
     GLib.set_prgname("desktopmiracast")
     GLib.set_application_name("DesktopMiraCast")
     Gst.init(None)
