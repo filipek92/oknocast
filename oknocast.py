@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DesktopMiraCast – jednoduchý Miracast (Wi-Fi Display) vysílač pro Linux / X11.
+"""OknoCast – jednoduchý Miracast (Wi-Fi Display) vysílač pro Linux / X11.
 
 Wi-Fi Direct spojení řeší NetworkManager, RTSP vyjednávání (WFD M1–M7)
 a stream (H.264 + AAC v MPEG-TS přes RTP) dělá tahle aplikace s GStreamerem.
@@ -28,7 +28,8 @@ from gi.repository import GdkPixbuf, Gio, GLib, Gst, GstVideo, Gtk, NM, Wnck  # 
 from xcapture import ScreenGrabber  # noqa: E402
 
 RTSP_PORT = 7236
-CONFIG_PATH = os.path.expanduser("~/.config/desktopmiracast.json")
+CONFIG_PATH = os.path.expanduser("~/.config/oknocast.json")
+OLD_CONFIG_PATH = os.path.expanduser("~/.config/desktopmiracast.json")  # dřívější název DesktopMiraCast
 # WFD IE: subelement 0 (Device Information), délka 6:
 #   device info 0x0010 = WFD source, session available; control port 7236; max 50 Mbit/s
 WFD_IES = bytes.fromhex("000006" "0010" "1c44" "0032")
@@ -94,6 +95,11 @@ def static_frame(content, w, h):
 
 
 def load_config():
+    if not os.path.exists(CONFIG_PATH) and os.path.exists(OLD_CONFIG_PATH):
+        try:
+            os.rename(OLD_CONFIG_PATH, CONFIG_PATH)
+        except OSError:
+            pass
     try:
         with open(CONFIG_PATH) as f:
             return json.load(f)
@@ -107,7 +113,8 @@ def save_config(cfg):
         json.dump(cfg, f, indent=2)
 
 
-TV_SINK = "desktopmiracast_tv"
+TV_SINK = "oknocast_tv"
+OLD_TV_SINKS = ("desktopmiracast_tv",)  # z dřívějších verzí, uklízí se po pádu
 
 
 def pactl(*args):
@@ -133,7 +140,7 @@ class AudioRouter:
     def cleanup_leftover(self):
         """Po pádu aplikace mohl zůstat virtuální výstup nastavený jako výchozí."""
         for line in pactl("list", "short", "modules").splitlines():
-            if TV_SINK in line:
+            if any(name in line for name in (TV_SINK, *OLD_TV_SINKS)):
                 orig = self.cfg.get("orig_sink")
                 if orig:
                     self._move_all(orig)
@@ -148,7 +155,7 @@ class AudioRouter:
         """Vytvoří virtuální výstup pro TV; vrací zařízení pro záznam (pulsesrc)."""
         if self.module is None:
             self.module = pactl("load-module", "module-null-sink", f"sink_name={TV_SINK}",
-                                "sink_properties=device.description=DesktopMiraCast-TV") or None
+                                "sink_properties=device.description=OknoCast-TV") or None
         return TV_SINK + ".monitor"
 
     def set_remote(self, tv):
@@ -192,7 +199,7 @@ def device_name(cfg):
                 name = m.group(1) if m else ""
         except OSError:
             pass
-    name = name or socket.gethostname() or "DesktopMiraCast"
+    name = name or socket.gethostname() or "OknoCast"
     return name.encode()[:32].decode(errors="ignore")  # WPS: max 32 bajtů
 
 
@@ -578,14 +585,14 @@ class RtspServer:
 # --------------------------------------------------------------------------- GUI
 class App(Gtk.Window):
     def __init__(self):
-        super().__init__(title="DesktopMiraCast")
+        super().__init__(title="OknoCast")
         self.set_default_size(460, 420)
         self.set_border_width(12)
-        icon = os.path.join(os.path.dirname(os.path.abspath(__file__)), "desktopmiracast.svg")
+        icon = os.path.join(os.path.dirname(os.path.abspath(__file__)), "oknocast.svg")
         if os.path.exists(icon):
             self.set_icon_from_file(icon)
         else:
-            self.set_icon_name("desktopmiracast")
+            self.set_icon_name("oknocast")
         self.nm = NM.Client.new(None)
         self.p2p = next((d for d in self.nm.get_devices()
                          if isinstance(d, NM.DeviceWifiP2P)), None)
@@ -975,10 +982,10 @@ class App(Gtk.Window):
 if __name__ == "__main__":
     import sys
     if "--version" in sys.argv[1:]:
-        print("DesktopMiraCast", __version__)
+        print("OknoCast", __version__)
         sys.exit(0)
-    GLib.set_prgname("desktopmiracast")
-    GLib.set_application_name("DesktopMiraCast")
+    GLib.set_prgname("oknocast")
+    GLib.set_application_name("OknoCast")
     Gst.init(None)
     App()
     Gtk.main()

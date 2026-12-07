@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=DesktopMiraCast
+Name=OknoCast
 GenericName=Bezdrátová obrazovka
 Comment=Zrcadlení obrazovky na televizi přes Miracast
-Exec=desktopmiracast
-Icon=desktopmiracast
+Exec=oknocast
+Icon=oknocast
 Terminal=false
 Categories=AudioVideo;Video;
 Keywords=miracast;tv;televize;cast;zrcadlení;obrazovka;projektor;
 StartupNotify=true
-StartupWMClass=desktopmiracast
+StartupWMClass=oknocast

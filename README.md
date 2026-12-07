@@ -1,4 +1,4 @@
-# DesktopMiraCast
+# OknoCast
 
 Jednoduchý **Miracast (Wi-Fi Display) vysílač pro Linux**. Zrcadlí obrazovku,
 jeden monitor nebo jen vybrané okno na televizi nebo projektor, který umí
@@ -22,7 +22,7 @@ a bez společné Wi-Fi sítě.
 - **Zvuk:** buď jen z televize (reproduktory počítače mlčí), nebo jen
   z počítače. Přepíná se za běhu.
 - **Hardwarové kódování** přes VA-API (Intel/AMD), jinak softwarový x264.
-- Nastavení se pamatuje v `~/.config/desktopmiracast.json`.
+- Nastavení se pamatuje v `~/.config/oknocast.json`.
 
 ## Požadavky
 
@@ -48,22 +48,22 @@ sudo usermod -aG netdev $USER
 
 Pak restartujte počítač (stačí i `sudo systemctl reload dbus` a nové přihlášení). Použije se „pěkné“ jméno počítače
 (`hostnamectl set-hostname --pretty "Notebook Filip"`), jinak hostname. Vlastní
-jméno lze nastavit klíčem `"device_name"` v `~/.config/desktopmiracast.json`.
+jméno lze nastavit klíčem `"device_name"` v `~/.config/oknocast.json`.
 Bez skupiny netdev aplikace funguje dál, jen TV jméno nezobrazí.
 
 ## Instalace
 
 ### Balíček .deb (Ubuntu, Linux Mint, Debian, Pop!_OS…)
 
-Stáhněte `desktopmiracast_<verze>_all.deb` ze stránky Releases a nainstalujte:
+Stáhněte `oknocast_<verze>_all.deb` ze stránky Releases a nainstalujte:
 
 ```bash
-sudo apt install ./desktopmiracast_1.0.0_all.deb
+sudo apt install ./oknocast_1.0.0_all.deb
 ```
 
 `apt` doinstaluje všechny závislosti. Aplikace se pak objeví v menu jako
-**DesktopMiraCast** (kategorie Zvuk a video), případně ji spustíte příkazem
-`desktopmiracast`.
+**OknoCast** (kategorie Zvuk a video), případně ji spustíte příkazem
+`oknocast`.
 
 ### Ze zdrojových kódů
 
@@ -76,7 +76,7 @@ sudo apt install python3-gi python3-numpy gir1.2-gtk-3.0 gir1.2-nm-1.0 gir1.2-wn
 Spuštění bez instalace:
 
 ```bash
-python3 desktopmiracast.py
+python3 oknocast.py
 ```
 
 Instalace do systému (výchozí `PREFIX=/usr/local`):
@@ -105,7 +105,7 @@ Balíček zatím není, aplikace ale běží ze zdrojových kódů. Potřebné b
 ## Použití
 
 1. Na televizi zapněte **Zrcadlení obrazovky** (Screen Mirroring / Miracast).
-2. Spusťte DesktopMiraCast – sám začne hledat zařízení v okolí.
+2. Spusťte OknoCast – sám začne hledat zařízení v okolí.
 3. Vyberte TV v seznamu a klikněte na **Připojit**. Televize se může zeptat,
    zda spojení povolit.
 4. Za pár sekund se obraz objeví na TV. Zdroj, obsah na TV i zvuk lze měnit
@@ -134,7 +134,7 @@ připojení k síti na jiném kanálu, propustnost klesá.
 „Hardwarové kódování (VA-API)“, použije se softwarový x264.
 
 **Po pádu aplikace nehraje zvuk** – aplikace při dalším spuštění sama uklidí
-virtuální výstup `DesktopMiraCast-TV`. Ručně: v nastavení zvuku vyberte zpět
+virtuální výstup `OknoCast-TV`. Ručně: v nastavení zvuku vyberte zpět
 své reproduktory.
 
 **TV u připojení nezobrazuje jméno počítače** – viz
@@ -142,7 +142,7 @@ své reproduktory.
 pamatují z dřívějšího spárování; pomůže smazat zařízení v seznamu na TV.
 
 Ladicí výpis (RTSP komunikace, zvolený režim, GStreamer pipeline) se vypisuje
-na standardní výstup – spusťte `desktopmiracast` z terminálu.
+na standardní výstup – spusťte `oknocast` z terminálu.
 
 ## Sestavení balíčku
 
@@ -150,8 +150,8 @@ na standardní výstup – spusťte `desktopmiracast` z terminálu.
 make deb
 ```
 
-Vytvoří `dist/desktopmiracast_<verze>_all.deb`. Verze se bere z proměnné
-`__version__` v `desktopmiracast.py`, správce je nastavený v `Makefile` (lze přepsat
+Vytvoří `dist/oknocast_<verze>_all.deb`. Verze se bere z proměnné
+`__version__` v `oknocast.py`, správce je nastavený v `Makefile` (lze přepsat
 `make deb MAINTAINER="Jméno <email>"`).
 
 ## Vydání nové verze
@@ -160,11 +160,11 @@ GitHub Action ([`.github/workflows/build.yml`](.github/workflows/build.yml))
 sestaví `.deb` při každém push a pull requestu a nabídne ho ke stažení
 v záložce Actions. Release se vytvoří po pushnutí tagu:
 
-1. Zvyšte `__version__` v `desktopmiracast.py` a commitněte.
+1. Zvyšte `__version__` v `oknocast.py` a commitněte.
 2. `git tag v1.0.1 && git push origin main v1.0.1`
 
 Workflow zkontroluje, že tag odpovídá `__version__`, a k vydání přiloží
-`desktopmiracast_<verze>_all.deb`.
+`oknocast_<verze>_all.deb`.
 
 ## Licence
 

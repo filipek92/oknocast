@@ -1,5 +1,5 @@
-NAME     := desktopmiracast
-VERSION  := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' desktopmiracast.py)
+NAME     := oknocast
+VERSION  := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' oknocast.py)
 PREFIX   ?= /usr/local
 DESTDIR  ?=
 MAINTAINER ?= Filip Richter <richter.filip@gmail.com>
@@ -24,17 +24,17 @@ all:
 	@echo "Použití: make install | make uninstall | make deb   (PREFIX=$(PREFIX))"
 
 check:
-	python3 -m py_compile desktopmiracast.py xcapture.py
-	desktop-file-validate desktopmiracast.desktop || true
+	python3 -m py_compile oknocast.py xcapture.py
+	desktop-file-validate oknocast.desktop || true
 
 install:
-	install -Dm644 desktopmiracast.py $(DESTDIR)$(APPDIR)/desktopmiracast.py
+	install -Dm644 oknocast.py $(DESTDIR)$(APPDIR)/oknocast.py
 	install -Dm644 xcapture.py        $(DESTDIR)$(APPDIR)/xcapture.py
 	install -d $(DESTDIR)$(BINDIR)
-	sed 's#@APPDIR@#$(APPDIR)#' packaging/desktopmiracast.sh > $(DESTDIR)$(BINDIR)/$(NAME)
+	sed 's#@APPDIR@#$(APPDIR)#' packaging/oknocast.sh > $(DESTDIR)$(BINDIR)/$(NAME)
 	chmod 755 $(DESTDIR)$(BINDIR)/$(NAME)
-	install -Dm644 desktopmiracast.desktop $(DESTDIR)$(DESKDIR)/$(NAME).desktop
-	install -Dm644 desktopmiracast.svg     $(DESTDIR)$(ICONDIR)/$(NAME).svg
+	install -Dm644 oknocast.desktop $(DESTDIR)$(DESKDIR)/$(NAME).desktop
+	install -Dm644 oknocast.svg     $(DESTDIR)$(ICONDIR)/$(NAME).svg
 	@if [ -z "$(DESTDIR)" ]; then \
 		gtk-update-icon-cache -q -t $(PREFIX)/share/icons/hicolor 2>/dev/null || true; \
 		update-desktop-database -q $(DESKDIR) 2>/dev/null || true; \

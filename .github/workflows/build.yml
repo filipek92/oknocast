@@ -24,7 +24,7 @@ jobs:
       - name: Check tag matches __version__
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' desktopmiracast.py)
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' oknocast.py)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::Tag $GITHUB_REF_NAME neodpovídá __version__ = $version"
             exit 1
@@ -41,7 +41,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: desktopmiracast-deb
+          name: oknocast-deb
           path: dist/*.deb
           if-no-files-found: error
 
@@ -54,7 +54,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: desktopmiracast-deb
+          name: oknocast-deb
           path: dist
 
       - name: Create GitHub release
@@ -63,5 +63,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.deb \
             --repo "$GITHUB_REPOSITORY" \
-            --title "DesktopMiraCast ${GITHUB_REF_NAME#v}" \
+            --title "OknoCast ${GITHUB_REF_NAME#v}" \
             --generate-notes
