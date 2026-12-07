@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a8fd8"/>
+      <stop offset="1" stop-color="#1c5fa3"/>
+    </linearGradient>
+  </defs>
+  <!-- televize -->
+  <rect x="8" y="22" width="112" height="72" rx="8" fill="#2b2f36"/>
+  <rect x="14" y="28" width="100" height="60" rx="4" fill="url(#scr)"/>
+  <rect x="52" y="94" width="24" height="10" fill="#2b2f36"/>
+  <rect x="36" y="102" width="56" height="8" rx="4" fill="#2b2f36"/>
+  <!-- bezdrátové vlny (cast) -->
+  <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+    <path d="M26 66 a16 16 0 0 1 16 16"/>
+    <path d="M26 52 a30 30 0 0 1 30 30"/>
+    <path d="M26 38 a44 44 0 0 1 44 44" opacity="0.85"/>
+  </g>
+  <circle cx="28" cy="80" r="5" fill="#ffffff"/>
+</svg>

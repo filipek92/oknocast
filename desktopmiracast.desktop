@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=DesktopMiraCast
+GenericName=Bezdrátová obrazovka
+Comment=Zrcadlení obrazovky na televizi přes Miracast
+Exec=/usr/bin/python3 /home/filip/Projects/DesktopMiraCast/desktopmiracast.py
+Icon=desktopmiracast
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=miracast;tv;televize;cast;zrcadlení;obrazovka;projektor;
+StartupNotify=true
+StartupWMClass=desktopmiracast
