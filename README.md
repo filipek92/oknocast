@@ -154,6 +154,18 @@ Vytvoří `dist/desktopmiracast_<verze>_all.deb`. Verze se bere z proměnné
 `__version__` v `desktopmiracast.py`, správce je nastavený v `Makefile` (lze přepsat
 `make deb MAINTAINER="Jméno <email>"`).
 
+## Vydání nové verze
+
+GitHub Action ([`.github/workflows/build.yml`](.github/workflows/build.yml))
+sestaví `.deb` při každém push a pull requestu a nabídne ho ke stažení
+v záložce Actions. Release se vytvoří po pushnutí tagu:
+
+1. Zvyšte `__version__` v `desktopmiracast.py` a commitněte.
+2. `git tag v1.0.1 && git push origin main v1.0.1`
+
+Workflow zkontroluje, že tag odpovídá `__version__`, a k vydání přiloží
+`desktopmiracast_<verze>_all.deb`.
+
 ## Licence
 
 [MIT](LICENSE)
